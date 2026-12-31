@@ -21,7 +21,7 @@
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,signInAnonymously} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,doc,setDoc,getDoc,updateDoc,collection,onSnapshot,serverTimestamp,getDocs} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-const firebaseConfig={apiKey:"AIzaSyDmaZ-WXEd_7itz6uwJXbd9dbYYLxDlLy",authDomain:"test-7da49.firebaseapp.com",projectId:"test-7da49",storageBucket:"test-7da49.firebasestorage.app",messagingSenderId:"284195117593",appId:"1:284195117593:web:4ddb80d4da0f8d39d22888",measurementId:"G-5VV026CCPL"};
+const firebaseConfig={apiKey:"AIzaSyDmaZ-WXEd_7itz6uwJXbd9dbYYLxDlLyI",authDomain:"test-7da49.firebaseapp.com",projectId:"test-7da49",storageBucket:"test-7da49.firebasestorage.app",messagingSenderId:"284195117593",appId:"1:284195117593:web:4ddb80d4da0f8d39d22888",measurementId:"G-5VV026CCPL"};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
 let uid=null,roomId=null,roomRef=null,playerRef=null,playersUnsub=null,roomUnsub=null,reactionsUnsub=null;
 let playerName="Участник",isHost=false,hostUid=null,players={},round=1,deck=[],index=0,score=0,chosen=false,timerId=null,seconds=15,gameStarted=false,loadingFinal=false,portraitToken=0;
