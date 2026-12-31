@@ -13,7 +13,7 @@
 <div class="top"><div class="brand">✦ SEENZ</div><div class="tag">18+ · QUIZ BATTLE</div></div>
 <section class="card" id="home"><div class="eyebrow">Парная викторина</div><h1>Кто здесь главный эксперт?</h1><p class="lead">Создайте комнату или подключитесь по коду. Прогресс виден обоим, результаты откроются только после завершения обоих игроков.</p><label>Твоё имя<input id="playerName" maxlength="24" placeholder="Например, Никита" autocomplete="nickname"></label><div class="actions"><button id="createRoom">Создать комнату</button></div><label>Код комнаты<input id="roomCodeInput" maxlength="8" autocapitalize="characters" placeholder="Введи код от второго игрока"></label><div class="actions"><button class="secondary" id="joinRoom">Войти в комнату</button></div><div class="notice">Для общей игры нужен интернет. Вопросы о публичных взрослых исполнителях, используются только неоткровенные портреты.</div><div id="homeStatus" class="statusline" aria-live="polite"></div></section>
 <section class="card hidden" id="lobby"><div class="eyebrow">Ваша комната</div><h2>Код для подключения</h2><div class="code" id="roomCodeDisplay"></div><div class="actions"><button class="secondary" id="copyRoomCode">Скопировать код</button></div><p class="muted" id="lobbyHint">Отправь код второму игроку и дождись подключения.</p><div class="grid2" id="playersList"></div><div class="actions"><button id="startGame" disabled>Начать битву</button></div><div id="lobbyStatus" class="statusline"></div></section>
-<section class="card hidden" id="game"><div class="meta"><span id="counter">Вопрос 1 из 30</span><span class="timer" id="timer">15 сек</span></div><div class="progressline"><div class="progress" id="progress"></div></div><div class="grid2" id="livePlayers"></div><div class="eyebrow" style="margin-top:20px">Узнай человека по портрету</div><img class="portrait" id="portrait" alt="Неоткровенный портрет исполнителя" referrerpolicy="no-referrer"><div class="question" id="question"></div><div class="answers" id="answers"></div><div class="feedback" id="feedback" aria-live="polite"></div><div class="actions"><button id="nextQuestion" disabled>Дальше →</button></div><div class="reaction"><button class="secondary" data-reaction="😂">😂</button><button class="secondary" data-reaction="😈">😈</button><button class="secondary" data-reaction="👏">👏</button><button class="secondary" data-reaction="🫠">🫠</button></div><div class="small" id="reactionFeed"></div></section>
+<section class="card hidden" id="game"><div class="meta"><span id="counter">Вопрос 1 из 27</span><span class="timer" id="timer">15 сек</span></div><div class="progressline"><div class="progress" id="progress"></div></div><div class="grid2" id="livePlayers"></div><div class="eyebrow" style="margin-top:20px">Узнай человека по портрету</div><img class="portrait" id="portrait" alt="Неоткровенный портрет исполнителя" referrerpolicy="no-referrer"><div class="question" id="question"></div><div class="answers" id="answers"></div><div class="feedback" id="feedback" aria-live="polite"></div><div class="actions"><button id="nextQuestion" disabled>Дальше →</button></div><div class="reaction"><button class="secondary" data-reaction="😂">😂</button><button class="secondary" data-reaction="😈">😈</button><button class="secondary" data-reaction="👏">👏</button><button class="secondary" data-reaction="🫠">🫠</button></div><div class="small" id="reactionFeed"></div></section>
 <section class="card hidden" id="waiting"><div class="eyebrow">Ты закончил!</div><h2>Ждём второго игрока 👀</h2><p class="muted">Твой результат пока скрыт. Финал откроется, когда второй игрок закончит.</p><div class="grid2" id="waitingPlayers"></div><div class="code" id="waitingCode"></div><div class="small" id="waitingReactions"></div></section>
 <section class="card hidden" id="final"><div class="eyebrow">Финал SEENZ</div><h1 id="finalTitle">Битва окончена</h1><p class="lead" id="finalSubtitle"></p><div class="grid2" id="finalScores"></div><h2 style="margin-top:22px">Награды</h2><div id="achievements" class="feedback"></div><h2 style="margin-top:18px">Секретное задание проигравшему</h2><p id="secretTask" class="muted"></p><div class="reaction"><button class="secondary" data-reaction="🏆">🏆</button><button class="secondary" data-reaction="🤡">🤡</button><button class="secondary" data-reaction="💗">💗</button></div><div id="finalReactionFeed" class="small"></div><div class="actions"><button id="rematch">Реванш 🔥</button><button class="secondary" id="backHome">На главную</button></div><p class="small" id="history"></p><div id="historyRounds" class="small"></div></section>
 <div class="footer">SEENZ · Развлекательная викторина о публичных взрослых исполнителях. Только неоткровенные портреты.</div></main>
@@ -25,38 +25,184 @@ const firebaseConfig={apiKey:"AIzaSyDmaZ-WXEd_7itz6uwJXbd9dbYYLxDlLyI",authDomai
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
 let uid=null,roomId=null,roomRef=null,playerRef=null,playersUnsub=null,roomUnsub=null,reactionsUnsub=null;
 let playerName="Участник",isHost=false,hostUid=null,players={},round=1,deck=[],index=0,score=0,chosen=false,timerId=null,seconds=15,gameStarted=false,loadingFinal=false,portraitToken=0;
-const names=["Sasha Grey","Mia Malkova","Jenna Jameson","Stormy Daniels","Angela White","Lana Rhoades","Riley Reid","Abella Danger","Johnny Sins","Kendra Sunderland","Manuel Ferrara","Jasmine Jae","Emily Willis","Alexis Texas","Tori Black","Anissa Kate","Lisa Ann","Rocco Siffredi","Brandi Love","Asa Akira","Eva Elfie","Adriana Chechik","Nicole Aniston","Dani Daniels","Bonnie Rotten","Belladonna","Nikki Benz","Jesse Jane","Sunny Leone","Mia Khalifa","Kenzie Reeves","Violet Myers","Leah Gotti","Kira Noir","August Ames","India Summer","Rachel Starr","Valentina Nappi","Elsa Jean","Jill Kassidy","Jane Wilde","Dillion Harper","Ryan Driller","James Deen","Peter North","Lexington Steele","Evan Stone","Tommy Gunn","Christy Mack","Alexis Fawx"];
-const questions=names.flatMap((actor,i)=>[
- {actor,q:"Как зовут человека на этом портрете?",category:"Узнаваемость",seed:i},
- {actor,q:"Выбери сценическое имя исполнителя на фото.",category:"Сценическое имя",seed:i+50}
-]);
-const secretTasks=["Проигравший отправляет победителю голосовое: «Я признаю твоё превосходство» максимально серьёзным голосом.","Проигравший придумывает победителю королевский титул на весь вечер.","Проигравший выбирает фильм для следующего совместного просмотра — выбор победителя.","Проигравший делает победителю комплимент из трёх предложений без повторов.","Проигравший пишет победителю торжественную благодарность за мастер-класс.","Проигравший называет победителя «профессором» до конца вечера."];
-const titleFor=(s)=>s>=24?"🏆 Легенда индустрии":s>=16?"🧠 Уверенный эксперт":s>=8?"👀 Любопытный наблюдатель":"🌱 Новичок";
+
+const names = [
+  "Johnny Sins",
+  "Diana Rider",
+  "Eva Elfie",
+  "Comatozze",
+  "Belle Delphine",
+  "Sweetie Fox",
+  "Hannah OwO",
+  "Lina Migurtt",
+  "Secret Elle",
+  "Bhad Bhabie",
+  "Sophie Rain",
+  "Jenny Kitty",
+  "Luxury Girl",
+  "Gattouz 0",
+  "Allinka",
+  "Anastangel",
+  "Cutie Kim",
+  "Kuporovaa Krupa",
+  "Doll Hole",
+  "Katty West",
+  "Lolly Lips",
+  "Zxlesya",
+  "Sola Zola",
+  "Hot Mommy",
+  "Dasha Angel",
+  "Алитишка 🤤🤤🤤🤤🤤🤤🤤",
+  "Ариша зайка 🐰🐇🤍🎀"
+];
+
+const questions = names.map((actor, i) => ({
+  actor,
+  q: "Как зовут человека на этом фото?",
+  category: "Узнаваемость",
+  seed: i
+}));
+
+const secretTasks = [
+  "Проигравший отправляет победителю голосовое: «Я признаю твоё превосходство» максимально серьёзным голосом.",
+  "Проигравший придумывает победителю королевский титул на весь вечер.",
+  "Проигравший выбирает фильм для следующего совместного просмотра — выбор победителя.",
+  "Проигравший делает победителю комплимент из трёх предложений без повторов.",
+  "Проигравший пишет победителю торжественную благодарность за мастер-класс.",
+  "Проигравший называет победителя «профессором» до конца вечера."
+];
+ const titleFor=(s)=>
+  s>=22?"🏆 Легенда индустрии":
+  s>=15?"🧠 Уверенный эксперт":
+  s>=7?"👀 Любопытный наблюдатель":
+  "🌱 Новичок";
 function show(id){["home","lobby","game","waiting","final"].forEach(x=>$(x).classList.toggle("hidden",x!==id));}
 function status(el,msg){$(el).textContent=msg;}
 function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function makeCode(){const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let out="";for(let i=0;i<8;i++)out+=chars[Math.floor(Math.random()*chars.length)];return out;}
-function randomDeckIds(){const a=questions.map((_,i)=>i);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a.slice(0,30);}
+function randomDeckIds(){const a=questions.map((_,i)=>i);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a.slice(0,27);}
 function shuffled(q){const wrong=names.filter(n=>n!==q.actor);for(let i=wrong.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[wrong[i],wrong[j]]=[wrong[j],wrong[i]];}const opts=[{v:q.actor,ok:true},...wrong.slice(0,3).map(v=>({v,ok:false}))];for(let i=opts.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]];}return {...q,opts};}
 async function connect(){if(!auth.currentUser)await signInAnonymously(auth);uid=auth.currentUser.uid;}
 function roleTitle(p){return p.uid===hostUid?"🧘 Спокойный наблюдатель":"☢️ Атомный дрочила";}
-function renderPlayers(){const list=Object.values(players);$("playersList").innerHTML=list.map(p=>`<div class="player"><strong>${roleTitle(p)} · ${escapeHtml(p.name||"Игрок")}</strong><span class="small">${p.done?"Закончил ✓":`Вопрос ${p.progress||0}/30`}</span></div>`).join("");$("lobbyHint").textContent=list.length<2?"Отправь код второму игроку и дождись подключения.":"Оба игрока в комнате. Можно начинать!";$("startGame").disabled=!(isHost&&list.length===2);renderLivePlayers();$("waitingPlayers").innerHTML=list.map(p=>`<div class="player"><strong>${roleTitle(p)} · ${escapeHtml(p.name||"Игрок")}</strong><span class="small">${p.done?"Готово ✓":`Вопрос ${p.progress||0}/30`}</span></div>`).join("");}
-function renderLivePlayers(){const list=Object.values(players);$("livePlayers").innerHTML=list.map(p=>`<div class="player"><strong>${roleTitle(p)} · ${escapeHtml(p.name||"Игрок")}</strong><span class="small">${p.done?"Готово ✓":`Вопрос ${p.progress||0}/30`}</span></div>`).join("");}
+function renderPlayers(){const list=Object.values(players);$("playersList").innerHTML=list.map(p=>`<div class="player"><strong>${roleTitle(p)} · ${escapeHtml(p.name||"Игрок")}</strong><span class="small">${p.done?"Закончил ✓":`Вопрос ${p.progress||0}/27`}</span></div>`).join("");$("lobbyHint").textContent=list.length<2?"Отправь код второму игроку и дождись подключения.":"Оба игрока в комнате. Можно начинать!";$("startGame").disabled=!(isHost&&list.length===2);renderLivePlayers();$("waitingPlayers").innerHTML=list.map(p=>`<div class="player"><strong>${roleTitle(p)} · ${escapeHtml(p.name||"Игрок")}</strong><span class="small">${p.done?"Готово ✓":`Вопрос ${p.progress||0}/27`}</span></div>`).join("");}
+function renderLivePlayers(){const list=Object.values(players);$("livePlayers").innerHTML=list.map(p=>`<div class="player"><strong>${roleTitle(p)} · ${escapeHtml(p.name||"Игрок")}</strong><span class="small">${p.done?"Готово ✓":`Вопрос ${p.progress||0}/27`}</span></div>`).join("");}
 async function portraitFor(actor){const img=$("portrait"),token=++portraitToken;img.removeAttribute("src");img.alt="Загружаем портрет: "+actor;try{const r=await fetch("https://en.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(actor),{headers:{accept:"application/json"}});if(!r.ok)throw Error("no image");const d=await r.json();if(token!==portraitToken)return;if(d.thumbnail?.source){img.src=d.thumbnail.source;img.alt="Портрет: "+actor;}else img.alt="Портрет не найден: "+actor+". Ответь по имени.";}catch{if(token===portraitToken)img.alt="Фото временно недоступно для "+actor+". Ответь по имени.";}}
 async function enterRoom(){show("lobby");$("roomCodeDisplay").textContent=roomId;listenRoom();listenReactions();}
-function listenRoom(){if(playersUnsub)playersUnsub();if(roomUnsub)roomUnsub();playersUnsub=onSnapshot(collection(db,"rooms",roomId,"players"),snap=>{players={};snap.forEach(d=>players[d.id]=d.data());renderPlayers();if(Object.keys(players).length===2&&Object.values(players).every(p=>p.done)&&isHost)finishRoom().catch(e=>status("lobbyStatus","Ошибка завершения: "+e.message));});roomUnsub=onSnapshot(roomRef,snap=>{if(!snap.exists())return;const data=snap.data();hostUid=data.hostUid;isHost=uid===hostUid;const newRound=data.round||1;if(newRound!==round){round=newRound;gameStarted=false;clearInterval(timerId);loadingFinal=false;}if(data.status==="playing"&&!gameStarted&&Array.isArray(data.deckIds)&&data.deckIds.length===30)startLocalGame(data.deckIds);if(data.status==="finished"&&!loadingFinal)loadFinal();});}
+function listenRoom(){if(playersUnsub)playersUnsub();if(roomUnsub)roomUnsub();playersUnsub=onSnapshot(collection(db,"rooms",roomId,"players"),snap=>{players={};snap.forEach(d=>players[d.id]=d.data());renderPlayers();if(Object.keys(players).length===2&&Object.values(players).every(p=>p.done)&&isHost)finishRoom().catch(e=>status("lobbyStatus","Ошибка завершения: "+e.message));});roomUnsub=onSnapshot(roomRef,snap=>{if(!snap.exists())return;const data=snap.data();hostUid=data.hostUid;isHost=uid===hostUid;const newRound=data.round||1;if(newRound!==round){round=newRound;gameStarted=false;clearInterval(timerId);loadingFinal=false;}if(data.status==="playing"&&!gameStarted&&Array.isArray(data.deckIds)&&data.deckIds.length===27)startLocalGame(data.deckIds);if(data.status==="finished"&&!loadingFinal)loadFinal();});}
 $("createRoom").onclick=async()=>{try{playerName=$("playerName").value.trim()||"Участник";await connect();roomId=makeCode();roomRef=doc(db,"rooms",roomId);playerRef=doc(db,"rooms",roomId,"players",uid);isHost=true;hostUid=uid;round=1;await setDoc(roomRef,{hostUid,status:"lobby",round:1,deckIds:[],createdAt:serverTimestamp()});await setDoc(playerRef,{uid,name:playerName,progress:0,done:false,joinedAt:serverTimestamp()});await enterRoom();}catch(e){status("homeStatus","Не удалось создать комнату: "+e.message);}};
 $("joinRoom").onclick=async()=>{try{playerName=$("playerName").value.trim()||"Участник";roomId=$("roomCodeInput").value.trim().toUpperCase();if(roomId.length!==8)throw Error("Код должен состоять из 8 символов.");await connect();roomRef=doc(db,"rooms",roomId);const snap=await getDoc(roomRef);if(!snap.exists())throw Error("Комната не найдена. Проверь код.");const data=snap.data();if(data.status!=="lobby")throw Error("В этой комнате уже началась игра.");const ps=await getDocs(collection(db,"rooms",roomId,"players"));if(ps.size>=2&&!ps.docs.some(d=>d.id===uid))throw Error("В комнате уже два игрока.");playerRef=doc(db,"rooms",roomId,"players",uid);isHost=data.hostUid===uid;hostUid=data.hostUid;round=data.round||1;await setDoc(playerRef,{uid,name:playerName,progress:0,done:false,joinedAt:serverTimestamp()});await enterRoom();}catch(e){status("homeStatus","Не удалось войти: "+e.message);}};
 $("copyRoomCode").onclick=async()=>{try{await navigator.clipboard.writeText(roomId);status("lobbyStatus","Код скопирован!");}catch{status("lobbyStatus","Выдели код и скопируй вручную: "+roomId);}};
 $("startGame").onclick=async()=>{try{if(!isHost||Object.keys(players).length!==2)return;await updateDoc(roomRef,{status:"playing",deckIds:randomDeckIds()});}catch(e){status("lobbyStatus","Не удалось начать: "+e.message);}};
-function startLocalGame(ids){gameStarted=true;loadingFinal=false;index=0;score=0;deck=ids.map(id=>shuffled(questions[id]));show("game");renderQuestion().catch(e=>status("feedback","Ошибка загрузки вопроса: "+e.message));updateDoc(playerRef,{progress:0,done:false}).catch(()=>{});}
-async function renderQuestion(){chosen=false;const q=deck[index];$("counter").textContent=`Вопрос ${index+1} из 30`;$("progress").style.width=`${index/30*100}%`;$("question").textContent=q.q;$("feedback").textContent="";$("nextQuestion").disabled=true;$("nextQuestion").textContent=index===29?"Завершить":"Дальше →";$("answers").innerHTML="";q.opts.forEach((o,i)=>{const b=document.createElement("button");b.className="answer";b.textContent=o.v;b.onclick=()=>choose(i);$("answers").appendChild(b);});portraitFor(q.actor);seconds=15;$("timer").textContent="15 сек";clearInterval(timerId);timerId=setInterval(()=>{seconds--;$("timer").textContent=seconds+" сек";if(seconds<=0){clearInterval(timerId);if(!chosen)choose(-1);}},1000);await updateDoc(playerRef,{progress:index+1,done:false});}
-function choose(i){if(chosen)return;chosen=true;clearInterval(timerId);const q=deck[index],buttons=[...$("answers").children];buttons.forEach((b,j)=>{b.disabled=true;if(q.opts[j].ok)b.classList.add("correct");else if(j===i)b.classList.add("wrong");});const ok=i>=0&&q.opts[i].ok;if(ok)score++;$("feedback").textContent=ok?"Верно! ✨":i<0?"Время вышло! ⏱️":"Не совсем. Правильный ответ подсвечен.";$("nextQuestion").disabled=false;}
-$("nextQuestion").onclick=async()=>{if(!chosen)return;try{if(index<29){index++;await renderQuestion();}else await finishLocal();}catch(e){status("feedback","Не удалось сохранить прогресс: "+e.message);}};
-async function finishLocal(){clearInterval(timerId);gameStarted=false;await setDoc(doc(db,"rooms",roomId,"results",round+"_"+uid),{uid,name:playerName,score,total:30,round,finishedAt:serverTimestamp()});await updateDoc(playerRef,{progress:30,done:true});show("waiting");$("waitingCode").textContent="Комната "+roomId;}
+function startLocalGame(ids){
+  gameStarted=true;
+  loadingFinal=false;
+  index=0;
+  score=0;
+  deck=ids.map(id=>shuffled(questions[id]));
+  show("game");
+  renderQuestion().catch(e=>status("feedback","Ошибка загрузки вопроса: "+e.message));
+}
+
+async function renderQuestion(){
+  chosen=false;
+  const q=deck[index];
+
+  $("counter").textContent=`Вопрос ${index+1} из 27`;
+  $("progress").style.width=`${(index+1)/27*100}%`;
+  $("question").textContent=q.q;
+  $("feedback").textContent="";
+  $("nextQuestion").disabled=true;
+  $("nextQuestion").textContent=index===26?"Завершить":"Дальше →";
+  $("answers").innerHTML="";
+
+  q.opts.forEach((o,i)=>{
+    const b=document.createElement("button");
+    b.className="answer";
+    b.textContent=o.v;
+    b.onclick=()=>choose(i);
+    $("answers").appendChild(b);
+  });
+
+  portraitFor(q.actor);
+
+  seconds=15;
+  $("timer").textContent="15 сек";
+  clearInterval(timerId);
+
+  timerId=setInterval(()=>{
+    seconds--;
+    $("timer").textContent=seconds+" сек";
+
+    if(seconds<=0){
+      clearInterval(timerId);
+      if(!chosen)choose(-1);
+    }
+  },1000);
+
+  await updateDoc(playerRef,{progress:index+1,done:false});
+}
+
+function choose(i){
+  if(chosen)return;
+  chosen=true;
+  clearInterval(timerId);
+
+  const q=deck[index];
+  const buttons=[...$("answers").children];
+
+  buttons.forEach((b,j)=>{
+    b.disabled=true;
+    if(q.opts[j].ok)b.classList.add("correct");
+    else if(j===i)b.classList.add("wrong");
+  });
+
+  const ok=i>=0&&q.opts[i].ok;
+  if(ok)score++;
+
+  $("feedback").textContent=ok
+    ?"Верно! ✨"
+    :i<0
+      ?"Время вышло! ⏱️"
+      :"Не совсем. Правильный ответ подсвечен.";
+
+  $("nextQuestion").disabled=false;
+}
+
+$("nextQuestion").onclick=async()=>{
+  if(!chosen)return;
+
+  try{
+    if(index<26){
+      index++;
+      await renderQuestion();
+    }else{
+      await finishLocal();
+    }
+  }catch(e){
+    status("feedback","Не удалось сохранить прогресс: "+e.message);
+  }
+};
+async function finishLocal(){
+  clearInterval(timerId);
+  gameStarted=false;
+
+  await setDoc(doc(db,"rooms",roomId,"results",round+"_"+uid),{
+    uid,
+    name:playerName,
+    score,
+    total:27,
+    round,
+    finishedAt:serverTimestamp()
+  });
+
+  await updateDoc(playerRef,{progress:27,done:true});
+
+  show("waiting");
+  $("waitingCode").textContent="Комната "+roomId;
+}
 async function finishRoom(){const roomSnap=await getDoc(roomRef);if(!roomSnap.exists()||roomSnap.data().status!=="playing"||roomSnap.data().round!==round)return;const resultSnap=await getDocs(collection(db,"rooms",roomId,"results"));const current=resultSnap.docs.filter(d=>d.data().round===round);if(current.length>=2)await updateDoc(roomRef,{status:"finished"});}
 async function loadFinal(){loadingFinal=true;try{let all=[];for(let attempt=0;attempt<8;attempt++){const s=await getDocs(collection(db,"rooms",roomId,"results"));all=s.docs.map(d=>d.data());if(all.filter(r=>r.round===round).length>=2)break;await new Promise(r=>setTimeout(r,350));}const current=all.filter(r=>r.round===round);if(current.length<2){loadingFinal=false;return;}showFinal(current,all);}catch(e){loadingFinal=false;status("waitingCode","Не удалось загрузить результаты: "+e.message);}}
-function showFinal(rs,all){rs.sort((a,b)=>b.score-a.score);const winner=rs[0],loser=rs[1],tie=winner.score===loser.score;$("finalTitle").textContent=tie?"Ничья! 🤝":winner.name+" забирает победу!";$("finalSubtitle").textContent=tie?"Вы на одном уровне. Но реванш всё равно нужен.":loser.name+", это был разгром. Требуем реванш!";$("finalScores").innerHTML=rs.map((r,i)=>`<div class="player"><strong>${i===0&&!tie?"👑 ":""}${escapeHtml(r.name)}</strong><div class="score">${r.score}/30</div><div class="small">${titleFor(r.score)}</div></div>`).join("");const awards=[];if(winner.score>=25)awards.push("🏆 Безоговорочный эксперт");if(loser.score===0)awards.push("🫠 Абсолютный новичок");if(tie)awards.push("🤝 Боевая ничья");awards.push("💗 За совместную игру — обоим");$("achievements").textContent=awards.join(" · ");$("secretTask").textContent=tie?"Ничья: оба придумывают друг другу по одному смешному титулу.":secretTasks[(round+loser.score)%secretTasks.length];const rounds=[...new Set(all.map(r=>r.round))].sort((a,b)=>a-b);$("history").textContent="Общая история этой комнаты: "+rounds.length+" сыгранных раунд(а/ов).";$("historyRounds").innerHTML=rounds.slice(-6).map(n=>{const pair=all.filter(r=>r.round===n).sort((a,b)=>b.score-a.score);return `<div class="historyline">Раунд ${n}: ${pair.map(x=>escapeHtml(x.name)+" — "+x.score+"/30").join(" · ")}</div>`;}).join("");$("rematch").disabled=!isHost;$("rematch").textContent=isHost?"Реванш 🔥":"Ждём реванш от создателя";show("final");}
+function showFinal(rs,all){rs.sort((a,b)=>b.score-a.score);const winner=rs[0],loser=rs[1],tie=winner.score===loser.score;$("finalTitle").textContent=tie?"Ничья! 🤝":winner.name+" забирает победу!";$("finalSubtitle").textContent=tie?"Вы на одном уровне. Но реванш всё равно нужен.":loser.name+", это был разгром. Требуем реванш!";$("finalScores").innerHTML=rs.map((r,i)=>`<div class="player"><strong>${i===0&&!tie?"👑 ":""}${escapeHtml(r.name)}</strong><div class="score">${r.score}/27</div><div class="small">${titleFor(r.score)}</div></div>`).join("");const awards=[];if(winner.score>=23)awards.push("🏆 Безоговорочный эксперт");if(loser.score===0)awards.push("🫠 Абсолютный новичок");if(tie)awards.push("🤝 Боевая ничья");awards.push("💗 За совместную игру — обоим");$("achievements").textContent=awards.join(" · ");$("secretTask").textContent=tie?"Ничья: оба придумывают друг другу по одному смешному титулу.":secretTasks[(round+loser.score)%secretTasks.length];const rounds=[...new Set(all.map(r=>r.round))].sort((a,b)=>a-b);$("history").textContent="Общая история этой комнаты: "+rounds.length+" сыгранных раунд(а/ов).";$("historyRounds").innerHTML=rounds.slice(-6).map(n=>{const pair=all.filter(r=>r.round===n).sort((a,b)=>b.score-a.score);return `<div class="historyline">Раунд ${n}: ${pair.map(x=>escapeHtml(x.name)+" — "+x.score+"/27").join(" · ")}</div>`;}).join("");$("rematch").disabled=!isHost;$("rematch").textContent=isHost?"Реванш 🔥":"Ждём реванш от создателя";show("final");}
 $("rematch").onclick=async()=>{if(!isHost)return;try{await updateDoc(roomRef,{round:round+1,status:"playing",deckIds:randomDeckIds()});}catch(e){status("history","Не удалось начать реванш: "+e.message);}};
 $("backHome").onclick=()=>{clearInterval(timerId);[playersUnsub,roomUnsub,reactionsUnsub].forEach(fn=>{if(fn)fn();});playersUnsub=roomUnsub=reactionsUnsub=null;roomId=null;roomRef=playerRef=null;gameStarted=false;show("home");};
 async function sendReaction(v){if(!roomId||!uid)return;await setDoc(doc(db,"rooms",roomId,"reactions",uid+"_"+Date.now()),{uid,name:playerName,value:v,createdAt:serverTimestamp()});}
